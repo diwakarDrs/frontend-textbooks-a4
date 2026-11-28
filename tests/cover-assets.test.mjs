@@ -273,3 +273,10 @@ test("a bitmap receipt is bound to the current manuscript request and exact asse
     /COVER_GENERATION_RECEIPT_STALE.*fresh manuscript-grounded artwork/i
   );
 });
+
+
+test("A4 cover frame follows ISO A4 dimensions and configured cover band", () => {
+  const frame = coverFrameForConfig({ pageSize: "a4" });
+  assert.equal(frame.widthIn, 210 / 25.4);
+  assert.equal(frame.heightIn, Number((297 / 25.4 - 3.55).toFixed(3)));
+});
