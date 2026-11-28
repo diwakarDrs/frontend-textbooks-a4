@@ -23,7 +23,7 @@ test("a generated cover request uses the active theme's canonical template", asy
   const paths = await fixture();
   const manuscriptHash = "a".repeat(64);
   const request = createCoverImageRequest({
-    config: { title: "A Book", author: "Author", style: "colbalt", coverImage: "assets/cover.png", selectedCoverRoute: "photo" },
+    config: { title: "A Book", author: "Author", style: "colbalt", coverImage: "assets/cover.png", selectedCoverRoute: "photo", pageSize: "letter" },
     plan: {
       manuscriptHash,
       theme: { id: "colbalt" },
@@ -60,7 +60,7 @@ test("a theme without an image prompt fails with an actionable error", () => {
 test("the Mazius theme compiles its reusable editorial prompt with the active palette", async () => {
   const paths = await fixture();
   const request = createCoverImageRequest({
-    config: { title: "A Book", author: "Author", style: "mazius-libre", coverImage: "assets/cover.png", selectedCoverRoute: "photo" },
+    config: { title: "A Book", author: "Author", style: "mazius-libre", coverImage: "assets/cover.png", selectedCoverRoute: "photo", pageSize: "letter" },
     plan: {
       manuscriptHash: "e".repeat(64),
       theme: { id: "mazius-libre" },
@@ -91,7 +91,8 @@ test("theme overrides replace the illustration palette and invalidate stale artw
     author: "Author",
     style: "colbalt",
     coverImage: "assets/cover.png",
-    selectedCoverRoute: "photo"
+    selectedCoverRoute: "photo",
+    pageSize: "letter"
   };
   const base = createCoverImageRequest({ config: baseConfig, plan, outputDir: paths.outputDir });
   const config = {
@@ -142,7 +143,7 @@ test("effective DPI uses the configured cover crop rather than the default frame
   const paths = await fixture();
   await writeTestPng(paths.asset, { width: 1275, height: 1150 });
   assert.doesNotThrow(() => inspectCoverBitmap(paths.asset));
-  const frame = coverFrameForConfig({ coverBandHeight: 2.8 });
+  const frame = coverFrameForConfig({ pageSize: "letter", coverBandHeight: 2.8 });
   assert.deepEqual(frame, { widthIn: 8.5, heightIn: 8.2 });
   assert.throws(() => inspectCoverBitmap(paths.asset, { frame }), /COVER_ASSET_RESOLUTION_LOW.*140\.2 effective DPI/i);
 });
