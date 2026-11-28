@@ -10,7 +10,7 @@ The skill is built for textbook, manual, field-guide, executive briefing, and co
 
 ### Key Features
 
-- **Print-Ready PDF Output** - Exports A4 PDFs by default, with optional US Letter output with page-safe CSS, printed backgrounds, and fixed-format designed pages.
+- **Print-Ready PDF Output** - Exports A4 PDFs by default, and supports optional US Letter output with page-safe CSS, printed backgrounds, and fixed-format designed pages.
 - **HTML First** - Produces a browser-readable HTML book before exporting the PDF, so the artifact stays inspectable and editable.
 - **Bundled Theme Typography** - Ships each font-bearing theme with redistributable licensed font files, copies the active faces and licenses into the book, and renders without font-network access.
 - **Enforced Manuscript Preservation** - Tracks stable source blocks and fails verification when any source block or word is missing or reordered instead of merely estimating preservation.
