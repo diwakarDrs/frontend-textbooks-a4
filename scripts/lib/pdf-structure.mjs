@@ -289,6 +289,7 @@ export function validatePdfStructure(pdfPath, expectedPages = null, { requireTex
   if (expectedPages !== null && structure.pageCount !== expectedPages) {
     throw new Error(`PDF page count ${structure.pageCount} does not match rendered page count ${expectedPages}`);
   }
+  structure.pageSize = String(pageSize).toLowerCase();
   structure.pages.forEach((page, index) => {
     if (!isPageSize(page.width, page.height, pageSize)) {
       const expected = PAGE_FORMATS[pageSize];
