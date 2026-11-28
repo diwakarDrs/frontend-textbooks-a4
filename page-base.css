@@ -968,14 +968,18 @@ th {
 
         .page,
         .book-flow {
-            width: min(100vw - 24px, 8.5in);
-            min-height: calc((min(100vw - 24px, 8.5in)) * 11 / 8.5);
+            width: min(calc(100vw - 24px), var(--book-page-width, 8.5in));
+            min-height: 0;
             height: auto;
         }
 
+        .page {
+            aspect-ratio: var(--book-page-aspect-ratio, 8.5 / 11);
+        }
+
         .page-inner {
-            min-height: calc((min(100vw - 24px, 8.5in)) * 11 / 8.5);
-            height: auto;
+            min-height: 0;
+            height: 100%;
             padding: 8.5%;
         }
 
