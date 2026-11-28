@@ -281,3 +281,16 @@ test("A4 cover frame follows ISO A4 dimensions and configured cover band", () =>
   assert.equal(frame.widthIn, 210 / 25.4);
   assert.equal(frame.heightIn, Number((297 / 25.4 - 3.55).toFixed(3)));
 });
+
+
+test("A4 cover generation requests use the A4 art frame", async () => {
+  const paths = await fixture();
+  const request = createCoverImageRequest({
+    config: { title: "A Book", author: "Author", style: "colbalt", pageSize: "a4", coverImage: "assets/cover.png" },
+    plan: { manuscriptHash: "c".repeat(64), theme: { id: "colbalt" }, layout: { coverRoute: "photo" }, visuals: { cover: coverDecision() } },
+    outputDir: paths.outputDir
+  });
+  assert.equal(request.constraints.frame.widthIn, 210 / 25.4);
+  assert.equal(request.constraints.frame.heightIn, Number((297 / 25.4 - 3.55).toFixed(3)));
+  assert.match(request.prompt, /8\.2677in/);
+});
