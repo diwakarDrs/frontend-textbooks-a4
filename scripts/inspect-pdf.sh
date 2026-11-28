@@ -67,5 +67,5 @@ fi
 node "$SCRIPT_DIR/pdf-inspection.mjs" "${INSPECTION_ARGS[@]}" >/dev/null
 
 echo "Pages: $PAGE_COUNT"
-echo "Page size: Letter"
+echo "Page size: validated from PDF MediaBox"
 echo "Rendered every page and contact sheet under: $OUTPUT_DIR"
