@@ -19,7 +19,7 @@ function assertCommandCompleted(result, label) {
 }
 
 export const PAGE_FORMATS = Object.freeze({ letter: { width: 612, height: 792 }, a4: { width: 595.276, height: 841.89 } });
-export function isPageSize(width, height, id = "letter") {
+export function isPageSize(width, height, id = "a4") {
   const expected = PAGE_FORMATS[id];
   if (!expected) throw new Error(`Unknown PDF page format: ${id}`);
   return (Math.abs(width - expected.width) <= 1 && Math.abs(height - expected.height) <= 1) || (Math.abs(width - expected.height) <= 1 && Math.abs(height - expected.width) <= 1);
@@ -284,7 +284,7 @@ function textPreservationError(structure, preservation) {
   return error;
 }
 
-export function validatePdfStructure(pdfPath, expectedPages = null, { requireText = false, sourceManifest = null, sourceTopology = [], pageSize = "letter" } = {}) {
+export function validatePdfStructure(pdfPath, expectedPages = null, { requireText = false, sourceManifest = null, sourceTopology = [], pageSize = "a4" } = {}) {
   const structure = pdfStructureWithPdfinfo(pdfPath) ?? pdfStructureFromBytes(pdfPath);
   if (expectedPages !== null && structure.pageCount !== expectedPages) {
     throw new Error(`PDF page count ${structure.pageCount} does not match rendered page count ${expectedPages}`);
@@ -302,7 +302,7 @@ export function validatePdfStructure(pdfPath, expectedPages = null, { requireTex
       throw new Error("PDF text extraction is empty for a text-bearing book");
     }
     if (sourceManifest?.blocks?.length) {
-      const threshold = Number(sourceManifest.threshold) || 0.9;
+      const threshold = Number(sourceManifest.threshold ?? 1);
       const preservation = evaluatePdfTextCandidates(sourceManifest.blocks, candidates, threshold, sourceTopology);
       structure.textPreservation = preservation;
       if (preservation.status !== "pass") throw textPreservationError(structure, preservation);
@@ -398,7 +398,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       requireText: Boolean(cli.values["require-text"] || sourceManifest),
       sourceManifest,
       sourceTopology: sourceTopologyFromReport(cli.values["render-report"]),
-      pageSize: String(cli.values["page-size"] ?? sourceManifest?.pageSize ?? "letter").toLowerCase()
+      pageSize: String(cli.values["page-size"] ?? sourceManifest?.pageSize ?? "a4").toLowerCase()
     });
     const outputPrefix = cli.values.render;
     if (outputPrefix) {
