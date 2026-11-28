@@ -128,7 +128,7 @@ Keep **all** these words.
 
   assert.ok(allNodes.every((node) => node.sourceBlockId));
   assert.equal(parsed.sourceManifest.blocks.length, allNodes.length);
-  assert.equal(parsed.sourceManifest.threshold, 0.9);
+  assert.equal(parsed.sourceManifest.threshold, 1);
   assert.equal(
     parsed.sourceManifest.totalWords,
     parsed.sourceManifest.blocks.reduce((sum, block) => sum + block.wordCount, 0)
