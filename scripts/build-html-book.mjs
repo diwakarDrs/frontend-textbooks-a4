@@ -62,7 +62,7 @@ book.json fields:
   outputDir    optional, default: directory containing book.json
   outputHtml   optional, default: index.html
   coverImage   required local generated bitmap path, relative to outputDir
-               with the default band, split-cover art slot is ${LETTER_WIDTH_IN}in x ${(LETTER_HEIGHT_IN - DEFAULT_COVER_BAND_HEIGHT_IN).toFixed(2)}in, aspect ${(LETTER_WIDTH_IN / (LETTER_HEIGHT_IN - DEFAULT_COVER_BAND_HEIGHT_IN)).toFixed(2)}:1
+               with the default band, split-cover art slot is ${page.widthIn.toFixed(2)}in x ${(page.heightIn - DEFAULT_COVER_BAND_HEIGHT_IN).toFixed(2)}in, aspect ${(page.widthIn / (page.heightIn - DEFAULT_COVER_BAND_HEIGHT_IN)).toFixed(2)}:1
   pageSize     optional: letter | a4, default letter
   coverBandHeight optional inches for the bottom cover band, default 3.55
   requirePartImages optional boolean; defaults to true when coverImage is set and the manuscript has parts
@@ -764,7 +764,7 @@ function renderBook() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(book.title)} by ${escapeHtml(book.author)}</title>
-  <style>${themeFonts.css}\n${themeCss()}\n${baseCss}\n${bookCss()}</style>
+  <style>${themeFonts.css}\n${themeCss()}\n${pageCssVariables}\n${baseCss}\n${bookCss()}</style>
 </head>
 <body>
   <div class="book-controls screen-only" aria-label="Book controls">
@@ -774,7 +774,7 @@ function renderBook() {
   <main class="book-shell">
     <article class="book" id="book" data-require-part-images="${book.requirePartImages ? "true" : "false"}" data-require-diagrams="${book.requireDiagrams ? "true" : "false"}" data-require-feature-pages="${book.requireFeaturePages ? "true" : "false"}">${body.join("\n")}</article>
   </main>
-  <script type="application/json" id="book-data">${jsonForHtmlScript({ chapters: clientChapters, sourceManifest: parsed.sourceManifest, bodyColumns: book.bodyColumns, requirePartImages: book.requirePartImages, requireDiagrams: book.requireDiagrams, requireFeaturePages: book.requireFeaturePages })}</script>
+  <script type="application/json" id="book-data">${jsonForHtmlScript({ chapters: clientChapters, sourceManifest: { ...parsed.sourceManifest, pageSize: book.pageSize }, pageSize: book.pageSize, bodyColumns: book.bodyColumns, requirePartImages: book.requirePartImages, requireDiagrams: book.requireDiagrams, requireFeaturePages: book.requireFeaturePages })}</script>
   <script>${serializeBookClientProgram()}</script>
 </body>
 </html>`;
