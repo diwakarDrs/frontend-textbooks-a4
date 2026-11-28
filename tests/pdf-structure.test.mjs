@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { evaluatePdfTextCandidates, sourceBlockCoverage, sourceBlockPresence, sourceTokenCoverage } from "../scripts/lib/pdf-structure.mjs";
+import { evaluatePdfTextCandidates, isPageSize, sourceBlockCoverage, sourceBlockPresence, sourceTokenCoverage } from "../scripts/lib/pdf-structure.mjs";
 
 test("PDF source coverage recovers after a letter-spaced heading extraction mismatch", () => {
   const blocks = [
@@ -99,4 +99,12 @@ test("deleted PDF text fails lexical preservation and identifies blocks", () => 
   assert.equal(result.code, "PDF_SOURCE_PRESERVATION_LOW");
   assert.deepEqual(result.missingBlocks, [{ id: "deleted", expectedPages: [4, 5], snippet: blocks[1].expectedText }]);
   assert.equal(sourceBlockPresence(blocks, blocks[0].expectedText).blockRatio, 0.5);
+});
+
+
+test("PDF page-size matcher accepts A4 and Letter independently", () => {
+  assert.equal(isPageSize(595.276, 841.89, "a4"), true);
+  assert.equal(isPageSize(841.89, 595.276, "a4"), true);
+  assert.equal(isPageSize(612, 792, "a4"), false);
+  assert.equal(isPageSize(612, 792, "letter"), true);
 });
