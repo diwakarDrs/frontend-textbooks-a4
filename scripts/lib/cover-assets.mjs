@@ -15,7 +15,7 @@ const MAX_BITMAP_PIXELS = 120_000_000;
 const MAX_PNG_DECODE_BYTES = 512 * 1024 * 1024;
 
 export function coverFrameForConfig(config = {}) {
-  const id = String(config.pageSize ?? "letter").toLowerCase();
+  const id = String(config.pageSize ?? "a4").toLowerCase();
   const format = PAGE_FORMATS[id];
   if (!format) throw new Error(`pageSize must be one of: ${Object.keys(PAGE_FORMATS).join(", ")}`);
   const bandHeight = Number(config.coverBandHeight ?? DEFAULT_COVER_BAND_HEIGHT_IN);
