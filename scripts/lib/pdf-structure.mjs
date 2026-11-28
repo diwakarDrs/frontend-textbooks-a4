@@ -18,8 +18,8 @@ function assertCommandCompleted(result, label) {
   if (result.error?.code === "ETIMEDOUT") throw new Error(`${label} timed out after 30 seconds`);
 }
 
-const PAGE_FORMATS = Object.freeze({ letter: { width: 612, height: 792 }, a4: { width: 595.276, height: 841.89 } });
-function isPageSize(width, height, id = "letter") {
+export const PAGE_FORMATS = Object.freeze({ letter: { width: 612, height: 792 }, a4: { width: 595.276, height: 841.89 } });
+export function isPageSize(width, height, id = "letter") {
   const expected = PAGE_FORMATS[id];
   if (!expected) throw new Error(`Unknown PDF page format: ${id}`);
   return (Math.abs(width - expected.width) <= 1 && Math.abs(height - expected.height) <= 1) || (Math.abs(width - expected.height) <= 1 && Math.abs(height - expected.width) <= 1);
