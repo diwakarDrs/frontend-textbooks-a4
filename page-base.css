@@ -1,12 +1,12 @@
 /* ===========================================
-   LETTER BOOK PAGE BASE: MANDATORY STYLES
+   BOOK PAGE BASE: MANDATORY STYLES
    Include this ENTIRE file in every Frontend Textbooks HTML book.
-   Designed for US Letter PDF output: 8.5in x 11in.
+   Page dimensions are supplied by the build configuration.
    =========================================== */
 
 /* 1. Print setup */
 @page {
-    size: letter;
+    size: var(--book-page-size, letter);
     margin: 0;
 }
 
@@ -53,9 +53,9 @@ video {
 /* 3. Explicit designed pages */
 .page {
     position: relative;
-    width: 8.5in;
-    min-height: 11in;
-    height: 11in;
+    width: var(--book-page-width, 8.5in);
+    min-height: var(--book-page-height, 11in);
+    height: var(--book-page-height, 11in);
     overflow: hidden;
     background: var(--page-bg, #fbfaf6);
     color: var(--ink, #10131A);
@@ -80,8 +80,8 @@ video {
 
 .page-inner {
     position: relative;
-    height: 11in;
-    min-height: 11in;
+    height: var(--book-page-height, 11in);
+    min-height: var(--book-page-height, 11in);
     padding: var(--page-margin-top, 0.72in)
              var(--page-margin-outer, 0.74in)
              var(--page-margin-bottom, 0.72in)
@@ -97,7 +97,7 @@ video {
 
 /* 4. Flowing chapter pages */
 .book-flow {
-    width: 8.5in;
+    width: var(--book-page-width, 8.5in);
     margin: 0 auto;
     background: var(--page-bg, #fbfaf6);
     color: var(--ink, #10131A);
@@ -908,8 +908,8 @@ th {
 @media print {
     html,
     body {
-        width: 8.5in;
-        min-height: 11in;
+        width: var(--book-page-width, 8.5in);
+        min-height: var(--book-page-height, 11in);
         background: #fff !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -928,17 +928,17 @@ th {
     }
 
         .page {
-            width: 8.5in;
-            min-height: 11in;
-            height: 11in;
+            width: var(--book-page-width, 8.5in);
+            min-height: var(--book-page-height, 11in);
+            height: var(--book-page-height, 11in);
             margin: 0;
             box-shadow: none;
             overflow: hidden;
         }
 
         .page-inner {
-            height: 11in;
-            min-height: 11in;
+            height: var(--book-page-height, 11in);
+            min-height: var(--book-page-height, 11in);
         }
 
     .chapter-flow {
