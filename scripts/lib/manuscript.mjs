@@ -1,7 +1,7 @@
 import MarkdownIt from "markdown-it";
 import { sha256 } from "./content-hash.mjs";
 
-const SOURCE_PRESERVATION_THRESHOLD = 0.9;
+const SOURCE_PRESERVATION_THRESHOLD = 1;
 const H3_CHAPTER_DIRECTIVE = /\s*\{chapter\}\s*$/iu;
 
 const markdown = new MarkdownIt({
