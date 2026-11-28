@@ -170,7 +170,7 @@ async function exportPdfInBrowser(browser, context, url, origin, args, readySess
     });
     await page.pdf({
       path: temporaryPdf,
-      format: "Letter",
+      format: String(sourceManifest?.pageSize ?? "a4").toUpperCase(),
       printBackground: true,
       preferCSSPageSize: true,
       margin: { top: "0", right: "0", bottom: "0", left: "0" },
@@ -181,7 +181,7 @@ async function exportPdfInBrowser(browser, context, url, origin, args, readySess
       requireText: readiness.words > 0 && !readiness.imageOnly,
       sourceManifest,
       sourceTopology: readiness.sourceBlockPages ?? [],
-      pageSize: String(sourceManifest?.pageSize ?? "letter").toLowerCase()
+      pageSize: String(sourceManifest?.pageSize ?? "a4").toLowerCase()
     });
     renameSync(temporaryPdf, outputPdf);
     return { outputPdf, bytes: statSync(outputPdf).size, readiness, pdf };
