@@ -5,7 +5,7 @@ Reference architecture for Frontend Textbooks outputs. The final artifact is an 
 Use this template as a starting point, not a literal requirement. The important invariants are:
 
 - Configured A4 or US Letter page print rules
-- Preserved manuscript prose
+- 100% preserved source manuscript prose
 - One original manuscript-grounded local bitmap visibly used by the selected cover route
 - Measured `.page.text-page` body pagination for designed prose books
 - Semantic figures, diagrams, tables, and captions
