@@ -112,7 +112,7 @@ const coverRequestPath = resolve(outputDir, "cover-image-request.json");
 const coverGenerationReceiptPath = resolve(outputDir, "cover-generation-receipt.json");
 const coverReceiptPath = resolve(outputDir, "cover-image-receipt.json");
 const baseCss = readFileSync(resolve(skillDir, "page-base.css"), "utf8");
-const pageCssVariables = `:root { --book-page-size: ${page.css}; --book-page-width: ${page.widthIn.toFixed(4)}in; --book-page-height: ${page.heightIn.toFixed(4)}in; --book-page-height-ratio: ${page.heightIn.toFixed(6)} / ${page.widthIn.toFixed(6)}; }`;
+const pageCssVariables = `:root { --book-page-size: ${page.css}; --book-page-width: ${page.widthIn.toFixed(4)}in; --book-page-height: ${page.heightIn.toFixed(4)}in; --book-page-aspect-ratio: ${page.widthIn.toFixed(6)} / ${page.heightIn.toFixed(6)}; }`;
 
 const generatedPaths = new Map([
   [outputPath, "outputHtml"],
@@ -416,8 +416,8 @@ function themeCss() {
   const rule = colors.rule ?? `color-mix(in srgb, ${muted} 28%, ${colors.page})`;
   const callout = colors.callout ?? `color-mix(in srgb, ${colors.page} 84%, ${muted})`;
   const coverBandHeight = book.coverBandHeight.toFixed(2);
-  const coverArtHeight = (LETTER_HEIGHT_IN - book.coverBandHeight).toFixed(2);
-  const coverArtAspect = (LETTER_WIDTH_IN / (LETTER_HEIGHT_IN - book.coverBandHeight)).toFixed(3);
+  const coverArtHeight = (book.pageHeightIn - book.coverBandHeight).toFixed(2);
+  const coverArtAspect = (book.pageWidthIn / (book.pageHeightIn - book.coverBandHeight)).toFixed(3);
   return `
 :root {
   --browser-bg: ${colors.browser};
