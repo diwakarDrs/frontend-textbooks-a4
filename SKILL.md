@@ -25,7 +25,7 @@ The model owns judgment: audience and genre, user-facing color and typography re
 
 ## Non-Negotiables
 
-- Preserve 100% of source blocks and words in manuscript order unless the user explicitly requests abridgment. Preserve order, examples, tone, and vocabulary; additive tools never replace source prose.
+- Preserve 100% of the source manuscript supplied to the pipeline, including every source block and word in original order. Preserve order, examples, tone, and vocabulary; additive tools never replace source prose.
 - Generate one original, manuscript-grounded local bitmap for every cover. It is mandatory, has no waiver, contains no baked-in typography, and may not be reused inside the book. A gradient, generic shape, SVG, stock placeholder, remote URL, or prior book's image is not cover artwork.
 - Produce HTML and PDF from the same source. Use A4 by default, with US Letter as an explicit option, atomic designed pages, readable mobile flow, and no clipped content.
 - Make the result feel like a book, not a printed article or slide deck. Include appropriate front matter, page hierarchy, captions, running furniture, diagrams, and visual rhythm.
