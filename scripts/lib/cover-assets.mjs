@@ -5,7 +5,7 @@ import { isWithinPath } from "./book-paths.mjs";
 import { sha256 } from "./content-hash.mjs";
 import { resolveLocalAsset } from "./local-assets.mjs";
 
-export const COVER_FRAME = Object.freeze({ widthIn: 8.5, heightIn: 7.45 });
+export const COVER_FRAME = Object.freeze({ widthIn: 210 / 25.4, heightIn: Number((297 / 25.4 - 3.55).toFixed(3)) });
 export const MINIMUM_COVER_DPI = 150;
 const PAGE_FORMATS = Object.freeze({ letter: { widthIn: 8.5, heightIn: 11 }, a4: { widthIn: 210 / 25.4, heightIn: 297 / 25.4 } });
 const DEFAULT_COVER_BAND_HEIGHT_IN = 3.55;
