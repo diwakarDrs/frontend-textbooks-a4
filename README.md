@@ -66,7 +66,7 @@ Codex is highly recommended for this skill because it can combine file editing, 
 Clone this repository into your Codex skills directory:
 
 ```bash
-git clone https://github.com/onepixelaway/frontend-textbooks.git ~/.codex/skills/frontend-textbooks
+git clone --branch a4-publishing-engine https://github.com/diwakarDrs/frontend-textbooks-a4.git ~/.codex/skills/frontend-textbooks
 cd ~/.codex/skills/frontend-textbooks
 npm ci
 npm run setup:browsers
@@ -79,7 +79,7 @@ Then ask Codex to use the `frontend-textbooks` skill when you want to turn manus
 Copy or clone the skill into Claude Code's skills directory:
 
 ```bash
-git clone https://github.com/onepixelaway/frontend-textbooks.git ~/.claude/skills/frontend-textbooks
+git clone --branch a4-publishing-engine https://github.com/diwakarDrs/frontend-textbooks-a4.git ~/.claude/skills/frontend-textbooks
 cd ~/.claude/skills/frontend-textbooks
 npm ci
 npm run setup:browsers
