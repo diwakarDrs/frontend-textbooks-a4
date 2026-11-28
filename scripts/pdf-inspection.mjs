@@ -119,7 +119,7 @@ const report = {
   schemaVersion: 1,
   pdf: resolve(args.pdf),
   pages: structure.pageCount,
-  pageSize: String(structure.pageSize ?? "letter").toUpperCase(),
+  pageSize: String(structure.pageSize ?? "a4").toUpperCase(),
   textPreservation: structure.textPreservation ?? null,
   contactSheets,
   selections
