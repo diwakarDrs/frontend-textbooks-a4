@@ -212,7 +212,7 @@ function missingBlockEvidence(blocks, ids, sourceTopology) {
   }));
 }
 
-export function evaluatePdfTextCandidates(blocks, candidates, threshold = 0.9, sourceTopology = []) {
+export function evaluatePdfTextCandidates(blocks, candidates, threshold = 1, sourceTopology = []) {
   const evaluated = candidates
     .filter((candidate) => String(candidate.text || "").trim())
     .map((candidate) => ({
