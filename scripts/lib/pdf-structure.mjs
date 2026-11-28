@@ -18,10 +18,11 @@ function assertCommandCompleted(result, label) {
   if (result.error?.code === "ETIMEDOUT") throw new Error(`${label} timed out after 30 seconds`);
 }
 
-function isLetterSize(width, height) {
-  const portrait = Math.abs(width - 612) <= 1 && Math.abs(height - 792) <= 1;
-  const landscape = Math.abs(width - 792) <= 1 && Math.abs(height - 612) <= 1;
-  return portrait || landscape;
+const PAGE_FORMATS = Object.freeze({ letter: { width: 612, height: 792 }, a4: { width: 595.276, height: 841.89 } });
+function isPageSize(width, height, id = "letter") {
+  const expected = PAGE_FORMATS[id];
+  if (!expected) throw new Error(`Unknown PDF page format: ${id}`);
+  return (Math.abs(width - expected.width) <= 1 && Math.abs(height - expected.height) <= 1) || (Math.abs(width - expected.height) <= 1 && Math.abs(height - expected.width) <= 1);
 }
 
 function pdfStructureFromBytes(pdfPath) {
@@ -283,14 +284,15 @@ function textPreservationError(structure, preservation) {
   return error;
 }
 
-export function validatePdfStructure(pdfPath, expectedPages = null, { requireText = false, sourceManifest = null, sourceTopology = [] } = {}) {
+export function validatePdfStructure(pdfPath, expectedPages = null, { requireText = false, sourceManifest = null, sourceTopology = [], pageSize = "letter" } = {}) {
   const structure = pdfStructureWithPdfinfo(pdfPath) ?? pdfStructureFromBytes(pdfPath);
   if (expectedPages !== null && structure.pageCount !== expectedPages) {
     throw new Error(`PDF page count ${structure.pageCount} does not match rendered page count ${expectedPages}`);
   }
   structure.pages.forEach((page, index) => {
-    if (!isLetterSize(page.width, page.height)) {
-      throw new Error(`PDF page ${index + 1} MediaBox is ${page.width} x ${page.height} pt, expected Letter 612 x 792 pt`);
+    if (!isPageSize(page.width, page.height, pageSize)) {
+      const expected = PAGE_FORMATS[pageSize];
+      throw new Error(`PDF page ${index + 1} MediaBox is ${page.width} x ${page.height} pt, expected ${pageSize.toUpperCase()} ${expected.width} x ${expected.height} pt`);
     }
   });
   if (requireText) {
@@ -369,6 +371,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       args: process.argv.slice(2),
       allowPositionals: true,
       options: {
+        "page-size": { type: "string" },
         html: { type: "string" },
         manifest: { type: "string" },
         "require-text": { type: "boolean" },
@@ -393,7 +396,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     const structure = validatePdfStructure(resolve(pdfPath), null, {
       requireText: Boolean(cli.values["require-text"] || sourceManifest),
       sourceManifest,
-      sourceTopology: sourceTopologyFromReport(cli.values["render-report"])
+      sourceTopology: sourceTopologyFromReport(cli.values["render-report"]),
+      pageSize: String(cli.values["page-size"] ?? sourceManifest?.pageSize ?? "letter").toLowerCase()
     });
     const outputPrefix = cli.values.render;
     if (outputPrefix) {
