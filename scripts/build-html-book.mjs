@@ -62,7 +62,7 @@ book.json fields:
   outputDir    optional, default: directory containing book.json
   outputHtml   optional, default: index.html
   coverImage   required local generated bitmap path, relative to outputDir
-               with the default band, split-cover art slot is ${page.widthIn.toFixed(2)}in x ${(page.heightIn - DEFAULT_COVER_BAND_HEIGHT_IN).toFixed(2)}in, aspect ${(page.widthIn / (page.heightIn - DEFAULT_COVER_BAND_HEIGHT_IN)).toFixed(2)}:1
+               with dimensions derived from pageSize and coverBandHeight
   pageSize     optional: a4 | letter, default a4
   coverBandHeight optional inches for the bottom cover band, default 3.55
   requirePartImages optional boolean; defaults to true when coverImage is set and the manuscript has parts
