@@ -422,3 +422,13 @@ test("A4 configuration is embedded in book data and generated print CSS", async 
   assert.match(html, /--book-page-width: 8\.2677in/);
   assert.match(html, /@page\s*\{\s*size:\s*A4;/);
 });
+
+
+test("A4 is selected when pageSize is omitted", async () => {
+  const paths = await fixture({ pageSize: undefined, partImages: {}, requirePartImages: false });
+  await execFileAsync(process.execPath, [builder.pathname, paths.configPath, paths.manuscriptPath, paths.planPath]);
+  const html = await readFile(join(paths.outputDir, "index.html"), "utf8");
+  const data = JSON.parse(html.match(/<script type="application\/json" id="book-data">([^<]+)<\/script>/)[1]);
+  assert.equal(data.pageSize, "a4");
+  assert.match(html, /@page\s*\{\s*size:\s*A4;/);
+});
