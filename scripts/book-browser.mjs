@@ -180,7 +180,8 @@ async function exportPdfInBrowser(browser, context, url, origin, args, readySess
     const pdf = validatePdfStructure(temporaryPdf, readiness.printSheets, {
       requireText: readiness.words > 0 && !readiness.imageOnly,
       sourceManifest,
-      sourceTopology: readiness.sourceBlockPages ?? []
+      sourceTopology: readiness.sourceBlockPages ?? [],
+      pageSize: String(sourceManifest?.pageSize ?? "letter").toLowerCase()
     });
     renameSync(temporaryPdf, outputPdf);
     return { outputPdf, bytes: statSync(outputPdf).size, readiness, pdf };
