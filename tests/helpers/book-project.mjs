@@ -34,6 +34,7 @@ export async function writeBookProject(root, {
     style,
     fontMode: Object.hasOwn(configOverrides, "fontMode") ? configOverrides.fontMode : inferredFontMode,
     selectedCoverRoute: "photo",
+    pageSize: "letter",
     bodyColumns: "text-single",
     chapterOpeners: false,
     requireDiagrams: false,
