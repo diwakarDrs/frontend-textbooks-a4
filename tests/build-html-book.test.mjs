@@ -420,5 +420,5 @@ test("A4 configuration is embedded in book data and generated print CSS", async 
   assert.equal(bookData.sourceManifest.pageSize, "a4");
   assert.match(html, /--book-page-size: A4/);
   assert.match(html, /--book-page-width: 8\.2677in/);
-  assert.match(html, /@page\s*\{\s*size:\s*var\(--book-page-size, letter\)/);
+  assert.match(html, /@page\s*\{\s*size:\s*A4;/);
 });
