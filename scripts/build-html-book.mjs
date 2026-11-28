@@ -37,7 +37,7 @@ import { publishGeneratedTargets } from "./lib/generated-publication.mjs";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const skillDir = resolve(scriptDir, "..");
 const PAGE_FORMATS = Object.freeze({ letter: { widthIn: 8.5, heightIn: 11, css: "letter" }, a4: { widthIn: 210 / 25.4, heightIn: 297 / 25.4, css: "A4" } });
-function pageFormat(config) { const id = String(config.pageSize ?? "letter").toLowerCase(); const format = PAGE_FORMATS[id]; if (!format) throw new Error(`pageSize must be one of: ${Object.keys(PAGE_FORMATS).join(", ")}`); return { id, ...format }; }
+function pageFormat(config) { const id = String(config.pageSize ?? "a4").toLowerCase(); const format = PAGE_FORMATS[id]; if (!format) throw new Error(`pageSize must be one of: ${Object.keys(PAGE_FORMATS).join(", ")}`); return { id, ...format }; }
 const DEFAULT_COVER_BAND_HEIGHT_IN = 3.55;
 const BODY_COLUMN_CLASSES = ["text-two", "text-single", "text-three"];
 const COVER_ROUTES = Object.freeze([
@@ -63,7 +63,7 @@ book.json fields:
   outputHtml   optional, default: index.html
   coverImage   required local generated bitmap path, relative to outputDir
                with the default band, split-cover art slot is ${page.widthIn.toFixed(2)}in x ${(page.heightIn - DEFAULT_COVER_BAND_HEIGHT_IN).toFixed(2)}in, aspect ${(page.widthIn / (page.heightIn - DEFAULT_COVER_BAND_HEIGHT_IN)).toFixed(2)}:1
-  pageSize     optional: letter | a4, default letter
+  pageSize     optional: a4 | letter, default a4
   coverBandHeight optional inches for the bottom cover band, default 3.55
   requirePartImages optional boolean; defaults to true when coverImage is set and the manuscript has parts
   requireDiagrams optional boolean; defaults to true for designed nonfiction, false for plain/literary reader editions
@@ -111,7 +111,7 @@ const planReceiptPath = resolve(outputDir, "book-plan-receipt.json");
 const coverRequestPath = resolve(outputDir, "cover-image-request.json");
 const coverGenerationReceiptPath = resolve(outputDir, "cover-generation-receipt.json");
 const coverReceiptPath = resolve(outputDir, "cover-image-receipt.json");
-const baseCss = readFileSync(resolve(skillDir, "page-base.css"), "utf8");
+const baseCss = readFileSync(resolve(skillDir, "page-base.css"), "utf8").replace("size: var(--book-page-size, letter);", `size: ${page.css};`);
 const pageCssVariables = `:root { --book-page-size: ${page.css}; --book-page-width: ${page.widthIn.toFixed(4)}in; --book-page-height: ${page.heightIn.toFixed(4)}in; --book-page-aspect-ratio: ${page.widthIn.toFixed(6)} / ${page.heightIn.toFixed(6)}; }`;
 
 const generatedPaths = new Map([
