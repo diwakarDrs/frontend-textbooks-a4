@@ -1,0 +1,26 @@
+name: motion-graphics
+version: "1.1.0"
+description: Standalone business-focused motion graphics skill for HTML-first landing pages, marketing sites, interactive diagrams, and optional video workflows.
+categories:
+  - design
+  - animation
+  - marketing
+tags:
+  - motion-graphics
+  - css-animation
+  - svg
+  - javascript
+  - landing-pages
+  - micro-interactions
+  - lottie-optional
+  - framer-motion-optional
+  - remotion-optional
+icon: Film
+standalone: true
+dependencies: []
+optional_integrations:
+  - lottiefiles-mcp
+  - lottie
+  - react
+  - framer-motion
+  - remotion

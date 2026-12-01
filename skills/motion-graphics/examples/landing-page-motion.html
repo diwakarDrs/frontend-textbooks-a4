@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Static-first business landing page motion example.">
+  <title>Business Landing Page Motion Example</title>
+  <style>
+    :root { color-scheme: light; --ink:#18243a; --muted:#56647a; --accent:#3159b8; --paper:#f5f7fb; --line:#dfe5ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui,sans-serif; }
+    main { width:min(1040px,calc(100% - 32px)); margin:48px auto; }
+    .hero { padding:clamp(28px,7vw,76px); border-radius:24px; background:#fff; border:1px solid var(--line); }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { max-width:13ch; margin:.35em 0; font-size:clamp(2.5rem,7vw,5rem); line-height:1.03; letter-spacing:-.045em; }
+    p { max-width:64ch; color:var(--muted); }
+    .cta { display:inline-flex; margin-top:16px; padding:13px 20px; border-radius:9px; background:var(--accent); color:white; font-weight:700; text-decoration:none; transition:transform 160ms ease, background 160ms ease; }
+    .cta:hover { transform:translateY(-1px); background:#24499e; }
+    .cta:focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:18px; }
+    .card { padding:24px; border:1px solid var(--line); border-radius:16px; background:white; }
+    .card h2 { font-size:1.15rem; }
+    [data-reveal] { opacity:1; transform:none; }
+    @media screen and (prefers-reduced-motion:no-preference) {
+      [data-reveal].motion-ready { transition:opacity 360ms ease,transform 360ms ease; }
+      [data-reveal].motion-ready.is-pending { opacity:0; transform:translateY(10px); }
+      [data-reveal].motion-ready.is-visible { opacity:1; transform:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
+    }
+    @media (max-width:680px) { .grid { grid-template-columns:1fr; } }
+    @media print {
+      body { background:white; }
+      main { width:100%; margin:0; }
+      .hero,.card { break-inside:avoid; }
+      [data-reveal], [data-reveal].motion-ready, [data-reveal].is-pending, [data-reveal].is-visible { opacity:1 !important; transform:none !important; }
+      .cta { background:white; color:var(--ink); border:1px solid currentColor; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero" data-reveal>
+      <p class="eyebrow">Growth systems for service businesses</p>
+      <h1>Turn more enquiries into qualified conversations.</h1>
+      <p>Explain the actual service and its value. Keep the copy, terms, and CTA readable from the first frame.</p>
+      <a class="cta" href="#contact">Book a strategy call</a>
+    </section>
+    <section class="grid" aria-label="Service benefits">
+      <article class="card" data-reveal><h2>Capture</h2><p>Make the next step clear and reduce friction in the enquiry process.</p></article>
+      <article class="card" data-reveal><h2>Nurture</h2><p>Show how follow-up works without inventing performance claims.</p></article>
+      <article class="card" data-reveal><h2>Measure</h2><p>Present real reporting and source-backed outcomes.</p></article>
+    </section>
+    <section id="contact" class="card" data-reveal><h2>Ready to improve your enquiry flow?</h2><p>Use a real booking link or contact form here.</p></section>
+  </main>
+  <script>
+    (() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const targets = [...document.querySelectorAll("[data-reveal]")];
+      if (reduceMotion || !("IntersectionObserver" in window)) return;
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("is-pending");
+          entry.target.classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        }
+      }, { threshold:0.12, rootMargin:"0px 0px -30px 0px" });
+      for (const target of targets) {
+        target.classList.add("motion-ready","is-pending");
+        observer.observe(target);
+      }
+    })();
+  </script>
+</body>
+</html>
