@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# export-ready-pdf.sh - Export a Letter PDF after browser-side book readiness.
+# export-ready-pdf.sh - Export a configured page-size PDF after browser-side book readiness.
 #
 # Usage:
 #   bash scripts/export-ready-pdf.sh <path-to-html> [output.pdf] [--no-open]

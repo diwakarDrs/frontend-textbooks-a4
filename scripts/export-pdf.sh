@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# export-pdf.sh - Export a Frontend Textbooks HTML book to Letter-size PDF.
+# export-pdf.sh - Export a Frontend Textbooks HTML book to its configured page-size PDF.
 #
 # Usage:
 #   bash scripts/export-pdf.sh <path-to-html> [output.pdf] [--no-open]

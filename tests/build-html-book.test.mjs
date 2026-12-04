@@ -60,7 +60,7 @@ test("build embeds source coverage and duplicate-safe chapter mounts", async () 
   const data = JSON.parse(bookDataText);
 
   assert.deepEqual(data.chapters.map((chapter) => chapter.id), ["duplicate", "duplicate-2"]);
-  assert.equal(data.sourceManifest.threshold, 0.9);
+  assert.equal(data.sourceManifest.threshold, 1);
   assert.ok(data.sourceManifest.totalWords > 0);
   assert.equal(new Set(data.sourceManifest.blocks.map((block) => block.id)).size, data.sourceManifest.blocks.length);
   assert.ok(data.sourceManifest.blocks.every((block) => typeof block.expectedText === "string"));
@@ -152,7 +152,7 @@ test("build manifest allowlists only generated pages and canonical local assets"
   assert.deepEqual(manifest.files, ["index.html", "cover-options.html", "assets/cover.png", "assets/part.png"]);
   assert.ok(!manifest.files.some((file) => /book\.json|manuscript\.md/.test(file)));
   assert.match(manifest.source.sha256, /^[a-f0-9]{64}$/);
-  assert.equal(manifest.source.threshold, 0.9);
+  assert.equal(manifest.source.threshold, 1);
   assert.ok(manifest.source.wordCount > 0);
   assert.ok(manifest.source.blocks.length > 0);
   assert.ok(manifest.source.blocks.every((block) => /^[a-f0-9]{64}$/.test(block.sha256)));
@@ -408,4 +408,27 @@ test("bullet-only chapters produce a useful opener summary", async () => {
   const html = await readFile(join(paths.outputDir, "index.html"), "utf8");
 
   assert.match(html, /class="chapter-summary no-indent">First concrete action Second concrete action<\/p>/);
+});
+
+
+test("A4 configuration is embedded in book data and generated print CSS", async () => {
+  const paths = await fixture({ pageSize: "a4", partImages: {}, requirePartImages: false });
+  await execFileAsync(process.execPath, [builder.pathname, paths.configPath, paths.manuscriptPath, paths.planPath]);
+  const html = await readFile(join(paths.outputDir, "index.html"), "utf8");
+  const bookData = JSON.parse(html.match(/<script type="application\/json" id="book-data">([^<]+)<\/script>/)[1]);
+  assert.equal(bookData.pageSize, "a4");
+  assert.equal(bookData.sourceManifest.pageSize, "a4");
+  assert.match(html, /--book-page-size: A4/);
+  assert.match(html, /--book-page-width: 8\.2677in/);
+  assert.match(html, /@page\s*\{\s*size:\s*A4;/);
+});
+
+
+test("A4 is selected when pageSize is omitted", async () => {
+  const paths = await fixture({ pageSize: undefined, partImages: {}, requirePartImages: false });
+  await execFileAsync(process.execPath, [builder.pathname, paths.configPath, paths.manuscriptPath, paths.planPath]);
+  const html = await readFile(join(paths.outputDir, "index.html"), "utf8");
+  const data = JSON.parse(html.match(/<script type="application\/json" id="book-data">([^<]+)<\/script>/)[1]);
+  assert.equal(data.pageSize, "a4");
+  assert.match(html, /@page\s*\{\s*size:\s*A4;/);
 });

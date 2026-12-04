@@ -471,7 +471,7 @@ The scaffold source of truth is [themes/alumni/index.mjs](themes/alumni/index.mj
 
 ### Browser PDF Margins
 
-Use `@page { size: letter; margin: 0; }` and put page margins inside `.page-inner` or `.chapter-flow`. Browser default margins will otherwise shrink and shift the design.
+Use `@page { size: var(--book-page-size, A4); margin: 0; }` and put page margins inside `.page-inner` or `.chapter-flow`. Browser default margins will otherwise shrink and shift the design.
 
 ### Page Breaks
 

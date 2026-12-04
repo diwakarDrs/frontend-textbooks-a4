@@ -41,6 +41,7 @@
     "outputDir": { "type": "string", "minLength": 1 },
     "outputHtml": { "type": "string", "pattern": "^[^/\\\\]+\\.html?$" },
     "coverImage": { "type": "string", "minLength": 1 },
+    "pageSize": { "type": "string", "enum": ["letter", "a4"], "default": "letter" },
     "coverBandHeight": { "type": "number", "minimum": 2.8, "maximum": 4.4 },
     "requirePartImages": { "type": "boolean" },
     "requireDiagrams": { "type": "boolean" },

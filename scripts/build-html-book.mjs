@@ -36,8 +36,8 @@ import { publishGeneratedTargets } from "./lib/generated-publication.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const skillDir = resolve(scriptDir, "..");
-const LETTER_WIDTH_IN = 8.5;
-const LETTER_HEIGHT_IN = 11;
+const PAGE_FORMATS = Object.freeze({ letter: { widthIn: 8.5, heightIn: 11, css: "letter" }, a4: { widthIn: 210 / 25.4, heightIn: 297 / 25.4, css: "A4" } });
+function pageFormat(config) { const id = String(config.pageSize ?? "a4").toLowerCase(); const format = PAGE_FORMATS[id]; if (!format) throw new Error(`pageSize must be one of: ${Object.keys(PAGE_FORMATS).join(", ")}`); return { id, ...format }; }
 const DEFAULT_COVER_BAND_HEIGHT_IN = 3.55;
 const BODY_COLUMN_CLASSES = ["text-two", "text-single", "text-three"];
 const COVER_ROUTES = Object.freeze([
@@ -62,7 +62,8 @@ book.json fields:
   outputDir    optional, default: directory containing book.json
   outputHtml   optional, default: index.html
   coverImage   required local generated bitmap path, relative to outputDir
-               with the default band, split-cover art slot is ${LETTER_WIDTH_IN}in x ${(LETTER_HEIGHT_IN - DEFAULT_COVER_BAND_HEIGHT_IN).toFixed(2)}in, aspect ${(LETTER_WIDTH_IN / (LETTER_HEIGHT_IN - DEFAULT_COVER_BAND_HEIGHT_IN)).toFixed(2)}:1
+               with dimensions derived from pageSize and coverBandHeight
+  pageSize     optional: a4 | letter, default a4
   coverBandHeight optional inches for the bottom cover band, default 3.55
   requirePartImages optional boolean; defaults to true when coverImage is set and the manuscript has parts
   requireDiagrams optional boolean; defaults to true for designed nonfiction, false for plain/literary reader editions
@@ -87,6 +88,7 @@ if (!configPathArg || !manuscriptPathArg || !planPathArg) usage();
 const requestedConfigPath = resolve(configPathArg);
 const manuscriptPath = realpathSync(resolve(manuscriptPathArg));
 const config = assertContract("book-config", JSON.parse(readFileSync(requestedConfigPath, "utf8")));
+const page = pageFormat(config);
 const resolvedPaths = resolveBookPaths({ configPath: requestedConfigPath, config, forbiddenRoots: [skillDir] });
 const configPath = resolvedPaths.configPath;
 const planPath = realpathSync(resolve(planPathArg));
@@ -109,7 +111,8 @@ const planReceiptPath = resolve(outputDir, "book-plan-receipt.json");
 const coverRequestPath = resolve(outputDir, "cover-image-request.json");
 const coverGenerationReceiptPath = resolve(outputDir, "cover-generation-receipt.json");
 const coverReceiptPath = resolve(outputDir, "cover-image-receipt.json");
-const baseCss = readFileSync(resolve(skillDir, "page-base.css"), "utf8");
+const baseCss = readFileSync(resolve(skillDir, "page-base.css"), "utf8").replace("size: var(--book-page-size, letter);", `size: ${page.css};`);
+const pageCssVariables = `:root { --book-page-size: ${page.css}; --book-page-width: ${page.widthIn.toFixed(4)}in; --book-page-height: ${page.heightIn.toFixed(4)}in; --book-page-aspect-ratio: ${page.widthIn.toFixed(6)} / ${page.heightIn.toFixed(6)}; }`;
 
 const generatedPaths = new Map([
   [outputPath, "outputHtml"],
@@ -291,7 +294,10 @@ const book = {
   coverSubject: coverDecision.subject,
   coverFocalPoint: coverDecision.focalPoint,
   coverRequestHash: expectedCoverRequest.requestHash,
-  coverBandHeight: numberInRange(config.coverBandHeight, DEFAULT_COVER_BAND_HEIGHT_IN, 2.8, 4.4),
+  pageSize: page.id,
+  pageWidthIn: page.widthIn,
+  pageHeightIn: page.heightIn,
+  coverBandHeight: numberInRange(config.coverBandHeight, DEFAULT_COVER_BAND_HEIGHT_IN, 2.8, Math.min(4.4, page.heightIn - 1)),
   requirePartImages: hasPlanException(plan, "waive-part-images") ? false : booleanValue(config.requirePartImages, "requirePartImages", Boolean(coverImage && parsed.parts.length)),
   requireDiagrams: hasPlanException(plan, "waive-diagrams") ? false : booleanValue(config.requireDiagrams, "requireDiagrams", defaultRequireDiagrams(config)),
   requireFeaturePages: hasPlanException(plan, "waive-feature-pages") ? false : booleanValue(config.requireFeaturePages, "requireFeaturePages", defaultRequireFeaturePages(config)),
@@ -410,8 +416,8 @@ function themeCss() {
   const rule = colors.rule ?? `color-mix(in srgb, ${muted} 28%, ${colors.page})`;
   const callout = colors.callout ?? `color-mix(in srgb, ${colors.page} 84%, ${muted})`;
   const coverBandHeight = book.coverBandHeight.toFixed(2);
-  const coverArtHeight = (LETTER_HEIGHT_IN - book.coverBandHeight).toFixed(2);
-  const coverArtAspect = (LETTER_WIDTH_IN / (LETTER_HEIGHT_IN - book.coverBandHeight)).toFixed(3);
+  const coverArtHeight = (book.pageHeightIn - book.coverBandHeight).toFixed(2);
+  const coverArtAspect = (book.pageWidthIn / (book.pageHeightIn - book.coverBandHeight)).toFixed(3);
   return `
 :root {
   --browser-bg: ${colors.browser};
@@ -718,7 +724,7 @@ function renderCoverOptions() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(book.title)} Cover Options</title>
-  <style>${themeFonts.css}\n${themeCss()}\n${baseCss}\n${bookCss()}</style>
+  <style>${themeFonts.css}\n${themeCss()}\n${pageCssVariables}\n${baseCss}\n${bookCss()}</style>
 </head>
 <body>
   <main class="book-shell">
@@ -758,7 +764,7 @@ function renderBook() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(book.title)} by ${escapeHtml(book.author)}</title>
-  <style>${themeFonts.css}\n${themeCss()}\n${baseCss}\n${bookCss()}</style>
+  <style>${themeFonts.css}\n${themeCss()}\n${pageCssVariables}\n${baseCss}\n${bookCss()}</style>
 </head>
 <body>
   <div class="book-controls screen-only" aria-label="Book controls">
@@ -768,7 +774,7 @@ function renderBook() {
   <main class="book-shell">
     <article class="book" id="book" data-require-part-images="${book.requirePartImages ? "true" : "false"}" data-require-diagrams="${book.requireDiagrams ? "true" : "false"}" data-require-feature-pages="${book.requireFeaturePages ? "true" : "false"}">${body.join("\n")}</article>
   </main>
-  <script type="application/json" id="book-data">${jsonForHtmlScript({ chapters: clientChapters, sourceManifest: parsed.sourceManifest, bodyColumns: book.bodyColumns, requirePartImages: book.requirePartImages, requireDiagrams: book.requireDiagrams, requireFeaturePages: book.requireFeaturePages })}</script>
+  <script type="application/json" id="book-data">${jsonForHtmlScript({ chapters: clientChapters, sourceManifest: { ...parsed.sourceManifest, pageSize: book.pageSize }, pageSize: book.pageSize, bodyColumns: book.bodyColumns, requirePartImages: book.requirePartImages, requireDiagrams: book.requireDiagrams, requireFeaturePages: book.requireFeaturePages })}</script>
   <script>${serializeBookClientProgram()}</script>
 </body>
 </html>`;

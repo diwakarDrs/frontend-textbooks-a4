@@ -1,6 +1,6 @@
 # Frontend Textbooks
 
-A coding-agent skill for turning manuscripts, field guides, manuals, and long-form notes into designed HTML books and print-ready PDFs. It is packaged as a standalone skill: agents can start from `SKILL.md`, load the referenced support files, generate the HTML book, verify the rendered pages, and export a Letter-size PDF.
+A coding-agent skill for turning manuscripts, field guides, manuals, and long-form notes into designed HTML books and print-ready PDFs. It is packaged as a standalone skill: agents can start from `SKILL.md`, load the referenced support files, generate the HTML book, verify the rendered pages, and export an A4 or US Letter PDF.
 
 ## What This Does
 
@@ -10,10 +10,10 @@ The skill is built for textbook, manual, field-guide, executive briefing, and co
 
 ### Key Features
 
-- **Print-Ready PDF Output** - Exports US Letter PDFs with page-safe CSS, printed backgrounds, and fixed-format designed pages.
+- **Print-Ready PDF Output** - Exports A4 PDFs by default, and supports optional US Letter output with page-safe CSS, printed backgrounds, and fixed-format designed pages.
 - **HTML First** - Produces a browser-readable HTML book before exporting the PDF, so the artifact stays inspectable and editable.
 - **Bundled Theme Typography** - Ships each font-bearing theme with redistributable licensed font files, copies the active faces and licenses into the book, and renders without font-network access.
-- **Enforced Manuscript Preservation** - Tracks stable source blocks and fails verification below 90% coverage instead of merely estimating preservation.
+- **Enforced Manuscript Preservation** - Tracks stable source blocks and fails verification when any source block or word is missing or reordered instead of merely estimating preservation.
 - **Original Cover Artwork on Every Run** - Requires a unique manuscript-grounded local bitmap, binds it to the active theme prompt and manuscript hash, and fails closed instead of falling back to a typographic cover.
 - **Designed Book Rhythm** - Supports covers, title pages, tables of contents, part dividers, two-column reading pages, manuscript-grounded framework, scorecard, and numbers exhibits, diagrams, and chapter closers.
 - **Coffee-Table Feel When Appropriate** - Encourages image-led section dividers, spacious editorial pages, generated artwork, and strong cover routes when the manuscript calls for a more collectible book.
@@ -66,7 +66,7 @@ Codex is highly recommended for this skill because it can combine file editing, 
 Clone this repository into your Codex skills directory:
 
 ```bash
-git clone https://github.com/onepixelaway/frontend-textbooks.git ~/.codex/skills/frontend-textbooks
+git clone --branch a4-publishing-engine https://github.com/diwakarDrs/frontend-textbooks-a4.git ~/.codex/skills/frontend-textbooks
 cd ~/.codex/skills/frontend-textbooks
 npm ci
 npm run setup:browsers
@@ -79,7 +79,7 @@ Then ask Codex to use the `frontend-textbooks` skill when you want to turn manus
 Copy or clone the skill into Claude Code's skills directory:
 
 ```bash
-git clone https://github.com/onepixelaway/frontend-textbooks.git ~/.claude/skills/frontend-textbooks
+git clone --branch a4-publishing-engine https://github.com/diwakarDrs/frontend-textbooks-a4.git ~/.claude/skills/frontend-textbooks
 cd ~/.claude/skills/frontend-textbooks
 npm ci
 npm run setup:browsers

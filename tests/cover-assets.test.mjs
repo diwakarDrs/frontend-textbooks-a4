@@ -23,7 +23,7 @@ test("a generated cover request uses the active theme's canonical template", asy
   const paths = await fixture();
   const manuscriptHash = "a".repeat(64);
   const request = createCoverImageRequest({
-    config: { title: "A Book", author: "Author", style: "colbalt", coverImage: "assets/cover.png", selectedCoverRoute: "photo" },
+    config: { title: "A Book", author: "Author", style: "colbalt", coverImage: "assets/cover.png", selectedCoverRoute: "photo", pageSize: "letter" },
     plan: {
       manuscriptHash,
       theme: { id: "colbalt" },
@@ -60,7 +60,7 @@ test("a theme without an image prompt fails with an actionable error", () => {
 test("the Mazius theme compiles its reusable editorial prompt with the active palette", async () => {
   const paths = await fixture();
   const request = createCoverImageRequest({
-    config: { title: "A Book", author: "Author", style: "mazius-libre", coverImage: "assets/cover.png", selectedCoverRoute: "photo" },
+    config: { title: "A Book", author: "Author", style: "mazius-libre", coverImage: "assets/cover.png", selectedCoverRoute: "photo", pageSize: "letter" },
     plan: {
       manuscriptHash: "e".repeat(64),
       theme: { id: "mazius-libre" },
@@ -91,7 +91,8 @@ test("theme overrides replace the illustration palette and invalidate stale artw
     author: "Author",
     style: "colbalt",
     coverImage: "assets/cover.png",
-    selectedCoverRoute: "photo"
+    selectedCoverRoute: "photo",
+    pageSize: "letter"
   };
   const base = createCoverImageRequest({ config: baseConfig, plan, outputDir: paths.outputDir });
   const config = {
@@ -142,7 +143,7 @@ test("effective DPI uses the configured cover crop rather than the default frame
   const paths = await fixture();
   await writeTestPng(paths.asset, { width: 1275, height: 1150 });
   assert.doesNotThrow(() => inspectCoverBitmap(paths.asset));
-  const frame = coverFrameForConfig({ coverBandHeight: 2.8 });
+  const frame = coverFrameForConfig({ pageSize: "letter", coverBandHeight: 2.8 });
   assert.deepEqual(frame, { widthIn: 8.5, heightIn: 8.2 });
   assert.throws(() => inspectCoverBitmap(paths.asset, { frame }), /COVER_ASSET_RESOLUTION_LOW.*140\.2 effective DPI/i);
 });
@@ -272,4 +273,24 @@ test("a bitmap receipt is bound to the current manuscript request and exact asse
     () => assertCoverGenerationReceiptFile(receiptPath, reusedForAnotherBook),
     /COVER_GENERATION_RECEIPT_STALE.*fresh manuscript-grounded artwork/i
   );
+});
+
+
+test("A4 cover frame follows ISO A4 dimensions and configured cover band", () => {
+  const frame = coverFrameForConfig({ pageSize: "a4" });
+  assert.equal(frame.widthIn, 210 / 25.4);
+  assert.equal(frame.heightIn, Number((297 / 25.4 - 3.55).toFixed(3)));
+});
+
+
+test("A4 cover generation requests use the A4 art frame", async () => {
+  const paths = await fixture();
+  const request = createCoverImageRequest({
+    config: { title: "A Book", author: "Author", style: "colbalt", pageSize: "a4", coverImage: "assets/cover.png" },
+    plan: { manuscriptHash: "c".repeat(64), theme: { id: "colbalt" }, layout: { coverRoute: "photo" }, visuals: { cover: coverDecision() } },
+    outputDir: paths.outputDir
+  });
+  assert.equal(request.constraints.frame.widthIn, 210 / 25.4);
+  assert.equal(request.constraints.frame.heightIn, Number((297 / 25.4 - 3.55).toFixed(3)));
+  assert.match(request.prompt, /8\.2677in/);
 });

@@ -1,11 +1,11 @@
 ---
 name: frontend-textbooks
-description: Create designed US Letter HTML textbooks, manuals, field guides, business books, and coffee-table books from supplied manuscripts, then verify and export matching PDFs. Use for new manuscript-to-book work, existing HTML book enhancement, print/mobile layout repair, manuscript-preserving diagrams or editorial imagery, and final book production.
+description: Create designed A4 or US Letter HTML textbooks, manuals, field guides, business books, and coffee-table books from supplied manuscripts, then verify and export matching PDFs. Use for new manuscript-to-book work, existing HTML book enhancement, print/mobile layout repair, manuscript-preserving diagrams or editorial imagery, and final book production.
 ---
 
 # Frontend Textbooks
 
-Turn a manuscript into a real book: editable HTML, a Letter PDF, cover options, verified assets, and evidence of manuscript preservation.
+Turn a manuscript into a real book: editable HTML, an A4 or Letter PDF, cover options, verified assets, and evidence of manuscript preservation.
 
 ## Resolve the Skill
 
@@ -25,9 +25,9 @@ The model owns judgment: audience and genre, user-facing color and typography re
 
 ## Non-Negotiables
 
-- Preserve at least 90% of the manuscript unless the user explicitly requests abridgment. Preserve order, examples, tone, and vocabulary; additive tools never replace source prose.
+- Preserve 100% of the source manuscript supplied to the pipeline, including every source block and word in original order. Preserve order, examples, tone, and vocabulary; additive tools never replace source prose.
 - Generate one original, manuscript-grounded local bitmap for every cover. It is mandatory, has no waiver, contains no baked-in typography, and may not be reused inside the book. A gradient, generic shape, SVG, stock placeholder, remote URL, or prior book's image is not cover artwork.
-- Produce HTML and PDF from the same source. Use US Letter, atomic designed pages, readable mobile flow, and no clipped content.
+- Produce HTML and PDF from the same source. Use A4 by default, with US Letter as an explicit option, atomic designed pages, readable mobile flow, and no clipped content.
 - Make the result feel like a book, not a printed article or slide deck. Include appropriate front matter, page hierarchy, captions, running furniture, diagrams, and visual rhythm.
 - Keep production language out of reader-facing pages. Do not mention HTML, PDF export, Codex, AI, the skill, or a supplied manuscript inside the book unless requested.
 - Use distinct cover and part-divider assets. Never reuse cover art as an interior plate. Do not fabricate visual evidence.
@@ -37,7 +37,7 @@ The model owns judgment: audience and genre, user-facing color and typography re
 
 ### 1. Prepare inputs
 
-Create `book.json` and retain the source manuscript as Markdown. Author, title, and a config-relative `coverImage` target inside `outputDir` are required. Accept an author only from an explicit manuscript byline, user-supplied metadata, or a direct user statement; workspace paths, account names, Git identity, and unrelated prior projects are not reliable author sources. If no reliable author is available, ask for the byline before writing `book.json`. Relative paths always resolve from the directory containing `book.json`. Leave `style`, `themeOverrides`, `fontTheme`, and `fontOverrides` unresolved until the visual-system decision in step 2.
+Create `book.json` and retain the source manuscript as Markdown. The default `pageSize` is `a4`. Set it to `letter` only when the user requests US Letter. Author, title, and a config-relative `coverImage` target inside `outputDir` are required. Accept an author only from an explicit manuscript byline, user-supplied metadata, or a direct user statement; workspace paths, account names, Git identity, and unrelated prior projects are not reliable author sources. If no reliable author is available, ask for the byline before writing `book.json`. Relative paths always resolve from the directory containing `book.json`. Leave `style`, `themeOverrides`, `fontTheme`, and `fontOverrides` unresolved until the visual-system decision in step 2.
 
 Treat H1 as book metadata, H2 as chapters, and H3/H4 as interior sections. Use `### Chapter title {chapter}` only when an H3 must explicitly start a chapter; empty chapters are invalid. Use `themeOverrides` for validated palette adaptations. Set `selectedCoverRoute` to `photo` or `minimal`; the same route drives the option and final cover.
 
@@ -78,7 +78,7 @@ node "$SKILL_DIR/scripts/record-cover-image.mjs" \
   book.json manuscript.md book-plan.json
 ```
 
-If image generation is unavailable or fails, stop and report that cover generation is required. Never continue with an artwork-free or decorative-only fallback. The scripts reject missing, remote, escaping, corrupt, generic-alt, low-resolution, stale, and reused assets; the minimum effective cover resolution is 150 DPI in the actual configured crop (8.5 × 7.45 inches with the default cover band).
+If image generation is unavailable or fails, stop and report that cover generation is required. Never continue with an artwork-free or decorative-only fallback. The scripts reject missing, remote, escaping, corrupt, generic-alt, low-resolution, stale, and reused assets; the minimum effective cover resolution is 150 DPI in the actual configured crop (the configured page width and height minus the default cover band).
 
 ### 5. Build and verify at the right tier
 
@@ -120,7 +120,7 @@ node "$SKILL_DIR/scripts/book-pipeline.mjs" finalize \
 
 ### 8. Deliver
 
-Deliver the HTML, PDF, approximate page count, word and exact-block preservation percentages, and any material caveats. A complete run must have `artifact-manifest.json` with passing full verification, the exact cover asset hash and generation receipt, and, when required, a passing aesthetic review. Never report success when the selected final cover does not visibly use that asset.
+Deliver the HTML, PDF, approximate page count, word and exact-block preservation percentages. Both must equal 100% for an unabridged manuscript., and any material caveats. A complete run must have `artifact-manifest.json` with passing full verification, the exact cover asset hash and generation receipt, and, when required, a passing aesthetic review. Never report success when the selected final cover does not visibly use that asset.
 
 ## Design Decisions
 

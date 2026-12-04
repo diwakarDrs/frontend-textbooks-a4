@@ -1,11 +1,11 @@
 # HTML Textbook Template
 
-Reference architecture for Frontend Textbooks outputs. The final artifact is an HTML book designed for US Letter PDF export.
+Reference architecture for Frontend Textbooks outputs. The final artifact is an HTML book designed for A4 PDF export by default, with US Letter available as an explicit configuration.
 
 Use this template as a starting point, not a literal requirement. The important invariants are:
 
-- Letter page print rules
-- Preserved manuscript prose
+- Configured A4 or US Letter page print rules
+- 100% preserved source manuscript prose
 - One original manuscript-grounded local bitmap visibly used by the selected cover route
 - Measured `.page.text-page` body pagination for designed prose books
 - Semantic figures, diagrams, tables, and captions
@@ -74,8 +74,12 @@ The HTML and PDF may sit together, but every completed book also has at least th
       --steel: #19419A;
       --cover-band: #0A3695;
       --cover-band-height: 3.55in;
-      --cover-art-height: calc(11in - var(--cover-band-height));
-      --cover-art-aspect: 1.141;
+      --book-page-size: A4;
+      --book-page-width: 210mm;
+      --book-page-height: 297mm;
+      --book-page-aspect-ratio: 210 / 297;
+      --cover-art-height: calc(var(--book-page-height) - var(--cover-band-height));
+      --cover-art-aspect: calc(var(--book-page-width) / var(--cover-art-height));
       --rule: #9BB2EA;
       --callout-bg: #f1f5ff;
 
@@ -92,7 +96,7 @@ The HTML and PDF may sit together, but every completed book also has at least th
     /* === PASTE page-base.css CONTENTS HERE === */
 
     /* === BOOK-SPECIFIC DESIGN === */
-    /* Default split-cover art slot: 8.5in x 7.45in, aspect ~1.14:1. */
+    /* Default split-cover art slot derives from the configured page size and cover band. */
     .cover {
       background: var(--cover-band);
     }
@@ -364,13 +368,13 @@ Do not use `<section class="chapter-flow flow-single">` as the default chapter b
 
 ## Atomic Page Integrity
 
-Every explicit `.page` is a fixed Letter sheet and must start on a fresh PDF page. Do not let fixed-height pages enter the middle of a flowing text page.
+Every explicit `.page` uses the configured fixed page dimensions and must start on a fresh PDF page. Do not let fixed-height pages enter the middle of a flowing text page.
 
 Required CSS behavior:
 
 ```css
 .page {
-  height: 11in;
+  height: var(--book-page-height, 297mm);
   break-before: page;
   break-after: page;
   break-inside: avoid;
@@ -470,7 +474,7 @@ The deterministic builder renders three structured `visuals.featurePages` gramma
 - `scorecard` → `.feature-page.scorecard-page`: exactly two entities, 2–4 comparable metrics per side, and a source-faithful verdict strip.
 - `numbers` → `.feature-page.numbers-page`: 2–4 two-entry statistical panels with bounded bars and one qualified highlight.
 
-The plan supplies a unique ID, chapter anchor, grounding source IDs, eyebrow, title, deck, bounded grammar-specific content, and rationale. The renderer supplies semantic HTML, theme variables, Letter geometry, page numbering, responsive collapse, verification markers, and screenshot evidence. It places each feature after the chapter containing its anchor, without removing or reordering any manuscript block.
+The plan supplies a unique ID, chapter anchor, grounding source IDs, eyebrow, title, deck, bounded grammar-specific content, and rationale. The renderer supplies semantic HTML, theme variables, configured A4 or Letter geometry, page numbering, responsive collapse, verification markers, and screenshot evidence. It places each feature after the chapter containing its anchor, without removing or reordering any manuscript block.
 
 Design guidance:
 
@@ -478,7 +482,7 @@ Design guidance:
 - Condense and clarify the source, never transcribe entire paragraphs or fabricate comparisons.
 - Keep labels short, concrete, and transferable. Use hierarchy, rules, large numerals, measured bars, and whitespace before boxes inside boxes.
 - Treat the full page as one editorial composition rather than a dashboard.
-- Inspect every feature at Letter, contact-sheet thumbnail, and 390px mobile sizes; the final PDF page must not clip.
+- Inspect every feature at the configured print size, contact-sheet thumbnail, and 390px mobile sizes; the final PDF page must not clip.
 - Custom feature grammars may still use `data-verify-feature`, but supported pages belong in the strict plan contract instead of a post-build HTML injector.
 
 ## Diagram Grammar
@@ -675,7 +679,7 @@ Minimal browser-side paginator pattern:
 </script>
 ```
 
-Mobile rule: the base CSS collapses `.text-two` and `.text-three` to one column under 920px, removes internal text-frame overflow, and collapses consecutive `.text-page` sheets into a continuous reader. Do not override that with fixed desktop scaling; mobile HTML must read as a continuous article, not as shrunken Letter pages with gutters cutting through prose.
+Mobile rule: the base CSS collapses `.text-two` and `.text-three` to one column under 920px, removes internal text-frame overflow, and collapses consecutive `.text-page` sheets into a continuous reader. Do not override that with fixed desktop scaling; mobile HTML must read as a continuous article, not as shrunken print pages with gutters cutting through prose.
 
 ## Sparse Item Rows
 
@@ -832,7 +836,7 @@ async function captureCoverThumbnail(page, selector, path) {
 }
 ```
 
-Final-cover rule: choose the route with the clearest hierarchy and strongest market signal. Then make the final cover use the same hashed bitmap and match that selected route's composition, scale, image crop/focal point, author placement, and negative space. Verify full Letter, contact-sheet thumbnail, and 390px mobile evidence. If the final cover gains extra marks or moves elements, update the selected route too; the option is a contract, not a disposable sketch. A beautiful interior does not rescue a timid cover.
+Final-cover rule: choose the route with the clearest hierarchy and strongest market signal. Then make the final cover use the same hashed bitmap and match that selected route's composition, scale, image crop/focal point, author placement, and negative space. Verify full configured print size, contact-sheet thumbnail, and 390px mobile evidence. If the final cover gains extra marks or moves elements, update the selected route too; the option is a contract, not a disposable sketch. A beautiful interior does not rescue a timid cover.
 
 ## Figure Pattern
 
@@ -893,4 +897,4 @@ Use:
 bash "$SKILL_DIR/scripts/export-pdf.sh" index.html book-title.pdf
 ```
 
-The exporter starts a local server for relative assets and fonts, then calls Playwright `page.pdf()` using Letter format and CSS page size.
+The exporter starts a local server for relative assets and fonts, then calls Playwright `page.pdf()` using the configured page format and CSS page size.
